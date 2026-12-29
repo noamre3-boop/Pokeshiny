@@ -12,6 +12,9 @@ Android companion for monitoring user-visible Pokémon GO / PGSharp notification
 There is no official public PGSharp companion API used here. Detection depends on PGSharp posting a notification containing a Shiny indicator. This app does not read game memory or traffic, inspect the screen, tap the game, spoof location, or catch Pokémon. It cannot guarantee that every Shiny encounter will be detected.
 
 ## Build
+
+Automated APK workflow: `.github/workflows/shiny-hunter-ai.yml` (push to this project or run manually from Actions).
+
 Use JDK 17, Gradle 8.9, and Android SDK Platform 35:
     gradle assembleDebug
 The APK is generated at app/build/outputs/apk/debug/app-debug.apk.
