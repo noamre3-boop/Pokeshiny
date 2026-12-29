@@ -177,6 +177,7 @@ public class ShinyOverlayService extends Service {
             try { windowManager.removeView(panel); } catch (Exception ignored) {}
         }
         panel=null;
+        getSharedPreferences("shiny_hunter",MODE_PRIVATE).edit().putBoolean("overlay_enabled",false).apply();
         instance=null;
         super.onDestroy();
     }
