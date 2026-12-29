@@ -7,6 +7,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -199,7 +200,7 @@ public class MainActivity extends Activity {
     private void startOverlayAndGame() {
         prefs().edit().putBoolean(OVERLAY,true).apply();
         startOverlay();
-        Intent launch = getPackageManager().getLaunchIntentForPackage(GAME_PACKAGE);
+        Intent launch = findGameLauncher();
         if (launch == null) {
             new AlertDialog.Builder(this)
                 .setTitle("Pokémon GO / PGSharp not found")
@@ -211,6 +212,23 @@ public class MainActivity extends Activity {
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
         startActivity(launch);
         refresh();
+    }
+
+    private Intent findGameLauncher() {
+        Intent known = getPackageManager().getLaunchIntentForPackage(GAME_PACKAGE);
+        if (known != null) return known;
+        Intent query = new Intent(Intent.ACTION_MAIN);
+        query.addCategory(Intent.CATEGORY_LAUNCHER);
+        for (ResolveInfo info : getPackageManager().queryIntentActivities(query,0)) {
+            String label = info.loadLabel(getPackageManager()).toString().toLowerCase(Locale.ROOT);
+            if (label.contains("pgsharp") || label.contains("pokemon go") || label.contains("pokémon go")) {
+                Intent launch = new Intent(Intent.ACTION_MAIN);
+                launch.addCategory(Intent.CATEGORY_LAUNCHER);
+                launch.setClassName(info.activityInfo.packageName,info.activityInfo.name);
+                return launch;
+            }
+        }
+        return null;
     }
 
     private void startOverlay() {
