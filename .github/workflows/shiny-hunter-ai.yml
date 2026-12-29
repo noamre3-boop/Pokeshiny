@@ -15,8 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -29,24 +28,19 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Locate and install Android SDK
+      - name: Configure Android SDK
         shell: bash
         run: |
           set -euo pipefail
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          mkdir -p "$SDK/cmdline-tools"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          if ! find "$SDK/cmdline-tools" -type f -name sdkmanager -print -quit | grep -q .; then
-            mkdir -p "$RUNNER_TEMP/android-cli"
-            curl --fail --location --retry 3 "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" --output "$RUNNER_TEMP/android-cli.zip"
-            unzip -q "$RUNNER_TEMP/android-cli.zip" -d "$RUNNER_TEMP/android-cli"
-            mkdir -p "$SDK/cmdline-tools/latest"
-            cp -a "$RUNNER_TEMP/android-cli/cmdline-tools/." "$SDK/cmdline-tools/latest/"
-          fi
           MANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager -print -quit)"
-          test -n "$MANAGER"
-          chmod +x "$MANAGER"
+          if [ -z "$MANAGER" ]; then
+            echo "Android sdkmanager not found in $SDK"
+            exit 1
+          fi
+          "$MANAGER" --sdk_root="$SDK" --list_installed
           yes | "$MANAGER" --sdk_root="$SDK" --licenses >/dev/null || true
           "$MANAGER" --sdk_root="$SDK" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
