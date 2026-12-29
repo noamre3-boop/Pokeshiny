@@ -20,7 +20,7 @@ Use JDK 17, Gradle 8.9, Android SDK Platform 35:
 `gradle assembleDebug`
 
 ## Setup
-1. Install and open Shiny Hunter AI.
+1. Install and open Shiny Hunter AI 1.1.0. This overlay build uses a separate Android package ID so it can be installed next to an earlier debug build without a signing-key update conflict.
 2. Grant Android notification access.
 3. Grant Display over other apps permission.
 4. In PGSharp, enable the Shiny Scanner / Shiny notification option available in your version.
