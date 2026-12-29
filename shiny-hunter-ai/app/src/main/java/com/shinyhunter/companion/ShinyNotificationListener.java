@@ -102,22 +102,27 @@ public class ShinyNotificationListener extends NotificationListenerService {
     private void showAlert(String species,String raw,boolean shiny,SharedPreferences prefs) {
         NotificationManager nm=(NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
         if(nm==null) return;
-        if(Build.VERSION.SDK_INT>=26 && nm.getNotificationChannel(CHANNEL)==null) {
-            NotificationChannel channel=new NotificationChannel(CHANNEL,"Shiny alerts",NotificationManager.IMPORTANCE_HIGH);
-            channel.enableVibration(prefs.getBoolean(VIBRATE,true));
-            Uri sound=prefs.getBoolean(SOUND,true) ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION) : null;
+        boolean soundEnabled=prefs.getBoolean(SOUND,true);
+        boolean vibrateEnabled=prefs.getBoolean(VIBRATE,true);
+        String channelId=CHANNEL+"_s"+(soundEnabled ? "1" : "0")+"_v"+(vibrateEnabled ? "1" : "0");
+        if(Build.VERSION.SDK_INT>=26 && nm.getNotificationChannel(channelId)==null) {
+            String channelName="Shiny alerts" + (soundEnabled ? " • sound" : " • silent") + (vibrateEnabled ? " • vibration" : "");
+            NotificationChannel channel=new NotificationChannel(channelId,channelName,NotificationManager.IMPORTANCE_HIGH);
+            channel.enableVibration(vibrateEnabled);
+            channel.setVibrationPattern(vibrateEnabled ? new long[]{0,250,150,250} : new long[]{0});
+            Uri sound=soundEnabled ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION) : null;
             channel.setSound(sound,new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build());
             nm.createNotificationChannel(channel);
         }
-        Notification.Builder b=Build.VERSION.SDK_INT>=26 ? new Notification.Builder(this,CHANNEL) : new Notification.Builder(this);
+        Notification.Builder b=Build.VERSION.SDK_INT>=26 ? new Notification.Builder(this,channelId) : new Notification.Builder(this);
         b.setSmallIcon(android.R.drawable.star_big_on)
          .setContentTitle((shiny ? "✨ SHINY FOUND: " : "Pokémon: ")+species)
          .setContentText(raw.length()>120 ? raw.substring(0,117)+"..." : raw)
          .setAutoCancel(true);
         if (Build.VERSION.SDK_INT<26) {
             int defaults=0;
-            if (prefs.getBoolean(SOUND,true)) defaults|=Notification.DEFAULT_SOUND;
-            if (prefs.getBoolean(VIBRATE,true)) defaults|=Notification.DEFAULT_VIBRATE;
+            if (soundEnabled) defaults|=Notification.DEFAULT_SOUND;
+            if (vibrateEnabled) defaults|=Notification.DEFAULT_VIBRATE;
             b.setDefaults(defaults);
         }
         nm.notify((int)(System.currentTimeMillis() & 0x7fffffff),b.build());
