@@ -1,30 +1,30 @@
-# SHINY HUNTER AI — Android Companion
+# SHINY HUNTER AI — Android Overlay Companion
 
-Android companion for monitoring user-visible Pokémon GO / PGSharp notifications and logging only messages that clearly indicate a Shiny.
+A floating Android companion for Pokémon GO / PGSharp.
 
-## What it does
-- Android notification listener (requires the user to grant Notification Access).
-- Filters notifications containing "shiny", the ✨ symbol, or "sparkle".
-- Posts a separate local alert and stores a local history.
-- Includes a test alert and Start/Pause toggle.
+## Features
+- Launches the standard Pokémon GO Android package and shows a draggable floating panel above it (after the user grants Android's Display over other apps permission).
+- Minimizable overlay with latest detected Pokémon/Shiny notification and a shortcut to settings.
+- Notification-based detection with Shiny Only enabled by default.
+- Optional sound and vibration, monitoring toggle, duplicate-alert cooldown, and local hunt history.
+- Test notification for checking Android notification delivery.
 
-## Limits
-There is no official public PGSharp companion API used here. Detection depends on PGSharp posting a notification containing a Shiny indicator. This app does not read game memory or traffic, inspect the screen, tap the game, spoof location, or catch Pokémon. It cannot guarantee that every Shiny encounter will be detected.
+## Detection limits and safety
+There is no official public PGSharp companion API used by this project. Detection is based only on user-visible Android notifications posted by the Pokémon GO / PGSharp app. The overlay can display a Pokémon name or location only if PGSharp includes it in the notification text. No game memory, game network traffic, screen scraping, app injection, game tapping, location spoofing, or automatic catching is used. It cannot know every Shiny spawn location or guarantee every encounter is detected.
+
+The launcher currently targets the standard Android Pokémon GO package name `com.nianticlabs.pokemongo`. Some modified builds may use another package; in that case the game must be opened manually and the overlay can be started from this app.
 
 ## Build
+Workflow: `.github/workflows/shiny-hunter-ai.yml`.
+Use JDK 17, Gradle 8.9, Android SDK Platform 35:
+`gradle assembleDebug`
 
-Automated APK workflow: `.github/workflows/shiny-hunter-ai.yml` (push to this project or run manually from Actions).
-
-Use JDK 17, Gradle 8.9, and Android SDK Platform 35:
-    gradle assembleDebug
-The APK is generated at app/build/outputs/apk/debug/app-debug.apk.
-
-## Install and test
-1. Install the debug APK on Android 8.0+.
-2. Open the app and grant Notification Access.
-3. Enable PGSharp Shiny Scanner and its Shiny notification option, if available in your version.
-4. Enable monitoring in Shiny Hunter AI.
-5. Use "Send Test Shiny Alert" to verify local notifications.
-6. Confirm a real PGSharp Shiny notification is captured; wording and package behavior may differ by PGSharp version.
+## Setup
+1. Install and open Shiny Hunter AI.
+2. Grant Android notification access.
+3. Grant Display over other apps permission.
+4. In PGSharp, enable the Shiny Scanner / Shiny notification option available in your version.
+5. Tap **OPEN PGSHARP + FLOATING PANEL**.
+6. Keep **Shiny Only filter** enabled to ignore regular Pokémon notifications.
 
 All notification processing and history storage are local to the device.
